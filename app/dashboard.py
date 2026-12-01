@@ -23,21 +23,27 @@ def display_time(minute):
 
 
 def show_dashboard():
-    st.set_page_config(page_title="심야 약국을 어느 구에 열까?", layout="wide")
-    st.title("심야 약국을 어느 구에 열까?")
+    st.set_page_config(
+        page_title="심야 약국을 어느 구에 열까?", page_icon=":material/local_pharmacy:", layout="wide"
+    )
+    st.title(":material/local_pharmacy: 심야 약국을 어느 구에 열까?")
+    st.write("서울 25개 자치구의 심야 약국을 찾아보고, 인구 대비 공급을 비교하세요.")
     with st.form("night-search"):
-        day = st.selectbox("요일", DAYS)
-        minute = st.select_slider(
-            "심야 기준 시각", options=range(20 * 60, 30 * 60 + 1),
+        st.subheader(":material/tune: 조회 조건")
+        day_col, time_col, base_col = st.columns([1, 2, 1], gap="medium")
+        day = day_col.selectbox("요일", DAYS)
+        minute = time_col.select_slider(
+            "심야 기준 시각", options=range(20 * 60, 30 * 60 + 1, 30),
             value=22 * 60, format_func=display_time,
         )
-        gu = st.selectbox("자치구", ["전체", *DISTRICTS])
-        base = st.selectbox("인구 기준", list(POPULATION_BASES))
-        st.form_submit_button("조회")
+        base = base_col.selectbox("인구 기준", list(POPULATION_BASES))
+        st.caption("새벽 시각은 선택한 요일의 밤으로 계산합니다 (예: 월요일 + 익일 02:00 = 월요일 밤에서 화요일로 넘어가는 새벽 2시)")
+        districts = st.multiselect("비교할 자치구", DISTRICTS, placeholder="선택하지 않으면 서울 전체")
+        st.form_submit_button("조회", icon=":material/search:", type="primary")
 
     hour, minutes = divmod(minute, 60)
     params = {
-        "day": DAYS.index(day) + 1, "time": f"{hour:02d}:{minutes:02d}", "gu": gu,
+        "day": DAYS.index(day) + 1, "time": f"{hour:02d}:{minutes:02d}",
         "population_base": POPULATION_BASES[base],
     }
     try:
@@ -63,33 +69,65 @@ def show_dashboard():
         st.info(result["message"] or "조건에 맞는 약국이 없습니다")
         return
 
-    st.subheader("구별 심야 약국")
-    st.caption(f"조회 결과 {result['count']:,}곳 · 서울 전체 인구 10만 명당 {result['seoul_per_100k']:.2f}곳 ({base})")
-    district_table = pd.DataFrame(result["districts"]).rename(columns={
+    district_rows = pd.DataFrame(result["districts"])
+    pharmacies = pd.DataFrame(result["pharmacies"])
+    if districts:
+        district_rows = district_rows[district_rows["gu"].isin(districts)]
+        pharmacies = pharmacies[pharmacies["gu"].isin(districts)].copy()
+
+    count_col, rate_col, area_col = st.columns(3, gap="medium")
+    count_col.metric(":material/local_pharmacy: 영업 중인 약국", f"{len(pharmacies):,}곳", border=True)
+    rate_col.metric(":material/monitoring: 서울 전체 10만 명당", f"{result['seoul_per_100k']:.2f}곳", border=True)
+    area_col.metric(":material/location_on: 비교 자치구", f"{len(district_rows)}개 구", border=True)
+
+    st.subheader(":material/bar_chart: 구별 심야 약국 비교")
+    if pharmacies.empty:
+        st.info("조건에 맞는 약국이 없습니다")
+    district_table = district_rows.rename(columns={
         "gu": "자치구", "population": "인구", "pharmacy_count": "심야 약국 수",
         "per_100k": "10만 명당 약국 수", "rank": "서울 순위",
     })
-    st.dataframe(district_table, hide_index=True)
-    st.bar_chart(district_table, x="자치구", y="10만 명당 약국 수")
+    st.vega_lite_chart(district_table, {
+        "height": max(250, len(district_table) * 28),
+        "mark": {"type": "bar", "color": "#5EEAD4", "cornerRadiusEnd": 5},
+        "encoding": {
+            "x": {"field": "10만 명당 약국 수", "type": "quantitative", "scale": {"domainMin": 0}},
+            "y": {"field": "자치구", "type": "nominal", "sort": district_table["자치구"].tolist(), "title": None},
+            "tooltip": [
+                {"field": "자치구", "type": "nominal"},
+                {"field": "심야 약국 수", "type": "quantitative"},
+                {"field": "10만 명당 약국 수", "type": "quantitative", "format": ".2f"},
+            ],
+        },
+        "config": {"axis": {"labelFontSize": 16, "titleFontSize": 17}},
+    }, width="stretch", alt="자치구별 인구 10만 명당 심야 약국 수")
+    st.dataframe(district_table, hide_index=True, row_height=38, alt="자치구별 심야 약국 집계")
 
-    st.subheader("우선 검토 후보")
-    for candidate in result["candidates"]:
-        st.write(f"**{candidate['rank']}위 {candidate['gu']}** · {candidate['reason']}")
+    st.subheader(":material/flag: 서울 전체 우선 검토 후보")
+    for column, candidate, accent in zip(st.columns(3), result["candidates"], ("violet", "orange", "blue")):
+        with column.container(border=True):
+            st.markdown(f"**:{accent}[{candidate['rank']}위 · {candidate['gu']}]**")
+            st.write(candidate["reason"])
 
-    pharmacies = pd.DataFrame(result["pharmacies"])
-    st.subheader("심야 약국 지도")
+    if pharmacies.empty:
+        return
+
+    st.subheader(":material/map: 심야 약국 지도")
     points = pharmacies.dropna(subset=["latitude", "longitude"])
     if points.empty:
         st.info("지도에 표시할 약국 좌표가 없습니다.")
     else:
-        st.map(points, latitude="latitude", longitude="longitude")
+        st.map(
+            points, latitude="latitude", longitude="longitude", color="#14B8A6",
+            height=620, alt="조회 조건에 맞는 서울 심야 약국 위치",
+        )
 
-    st.subheader("심야 약국 목록")
+    st.subheader(":material/list_alt: 심야 약국 목록")
     pharmacies["종료 시각"] = pharmacies["close_minute"].map(display_time)
     pharmacy_table = pharmacies[["gu", "name", "address", "종료 시각"]].rename(
         columns={"gu": "자치구", "name": "약국명", "address": "주소"}
     )
-    st.dataframe(pharmacy_table, hide_index=True)
+    st.dataframe(pharmacy_table, hide_index=True, row_height=38, alt="영업 중인 약국 이름, 주소, 종료 시각")
 
 
 show_dashboard()

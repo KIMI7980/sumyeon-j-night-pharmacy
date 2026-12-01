@@ -24,36 +24,65 @@ app/            API 서버(server.py), Streamlit 화면(dashboard.py)
 ```
 
 ## 설치
+
+Git과 Python 3.11이 설치된 상태에서 첫 번째 터미널을 엽니다. Windows에서는 Git Bash를 사용합니다.
+
 ```bash
 git clone https://github.com/KIMI7980/sumyeon-j-night-pharmacy.git
 cd sumyeon-j-night-pharmacy
+python -m venv .venv
+source .venv/Scripts/activate
 python -m pip install -r requirements.txt
 ```
 
+팀원용 개발 폴더를 받았다면 `git clone` 대신 받은 폴더로 이동하고 `python -m venv .venv`부터 실행합니다. macOS·Linux에서는 두 터미널 모두 `source .venv/bin/activate`를 사용합니다.
+
 ## 서버 실행
 
-저장소 폴더에서 실행합니다.
+첫 번째 터미널에서 설치를 마친 뒤 같은 프로젝트 폴더에서 실행합니다.
 
 ```bash
 python -m uvicorn app.server:app
 ```
 
+서버가 시작되면 [API 테스트 화면](http://127.0.0.1:8000/docs)에서 `GET /api/night-pharmacies`를 실행할 수 있습니다.
+
 ## 화면 실행
 
-서버를 켜 둔 채, 새 터미널에서 같은 폴더로 이동해 실행합니다.
+서버용 터미널을 켜 둔 채 두 번째 터미널을 엽니다. 아래 `cd`는 두 번째 터미널을 저장소의 상위 폴더에서 열었을 때의 예입니다.
 
 ```bash
+cd sumyeon-j-night-pharmacy
+source .venv/Scripts/activate
 python -m streamlit run app/dashboard.py
 ```
 
 브라우저에서 [Streamlit 화면](http://localhost:8501)을 엽니다.
+기준 CSV가 있는 상태에서 기본 조건(월요일 22시, 전체 자치구, 전체 인구)으로 조회하면 약국 208곳과 서울 인구 10만 명당 2.24곳이 표시됩니다.
+종료할 때는 화면용 터미널에서 `Ctrl + C`를 누른 뒤 서버용 터미널에서도 `Ctrl + C`를 누릅니다.
 
 ## 인증키 없이 샘플 실행
 
-`data/raw/`의 약국·인구 기준 CSV가 모두 있으면 인증키 없이 기준 데이터로 실행됩니다.
-샘플을 확인하려면 별도 작업 복사본에서 `data/raw` 폴더 이름을 임시로 `raw_backup`으로 바꾼 뒤,
-위와 같은 명령으로 서버와 화면을 실행합니다. 서버는 `data/sample/`의 CSV 두 개를 읽고 화면에는 샘플 안내가 표시됩니다.
-기준 데이터로 돌아가려면 폴더 이름을 `raw`로 되돌린 뒤 서버를 다시 시작합니다.
+`data/raw/`의 약국·인구 기준 CSV가 모두 있으면 인증키 없이 기준 데이터로 실행됩니다. 아래는 프로젝트 폴더에서 기준 약국 CSV의 이름을 잠시 바꿔 샘플 전환을 확인하는 순서입니다.
+
+1. 두 터미널에서 실행 중인 화면과 서버를 `Ctrl + C`로 종료합니다. 서버용 터미널에서 기준 약국 CSV의 이름을 바꾸고 서버를 시작합니다.
+
+   ```bash
+   mv data/raw/pharmacy_seoul_raw.csv data/raw/pharmacy_seoul_raw.csv.bak
+   python -m uvicorn app.server:app
+   ```
+
+   PowerShell에서는 첫 줄 대신 `Rename-Item -LiteralPath data/raw/pharmacy_seoul_raw.csv -NewName pharmacy_seoul_raw.csv.bak`를 실행합니다.
+
+2. [API 테스트 화면](http://127.0.0.1:8000/docs)에서 `GET /api/night-pharmacies`의 **Try it out → Execute**를 누릅니다. 응답의 `"is_sample": true`를 확인합니다. 두 번째 터미널에서 화면을 실행하면 샘플 안내가 표시됩니다.
+3. 확인을 마치면 화면과 서버를 `Ctrl + C`로 종료합니다. 서버용 터미널에서 원래 파일명으로 되돌린 뒤 다시 시작합니다.
+
+   ```bash
+   mv data/raw/pharmacy_seoul_raw.csv.bak data/raw/pharmacy_seoul_raw.csv
+   python -m uvicorn app.server:app
+   ```
+
+   PowerShell에서는 첫 줄 대신 `Rename-Item -LiteralPath data/raw/pharmacy_seoul_raw.csv.bak -NewName pharmacy_seoul_raw.csv`를 실행합니다. 같은 API 요청에서 `"is_sample": false`가 나오면 기준 데이터로 돌아온 것입니다.
 
 ## 기준 건수 검증
 

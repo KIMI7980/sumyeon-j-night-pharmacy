@@ -104,8 +104,8 @@ def night_pharmacies(
     for district in districts.head(3).to_dict("records"):
         reason = (
             f"{district['gu']}는 인구 10만 명당 심야 약국이 {district['per_100k']:.2f}곳입니다. "
-            f"서울 전체는 {seoul_rate:.2f}곳이며, 공급이 적은 순으로 서울 25개 구 중 "
-            f"{district['rank']}위입니다."
+            f"서울 전체는 {seoul_rate:.2f}곳이며, 인구 대비 심야 약국이 부족한 순으로 "
+            f"서울 25개 구 중 {district['rank']}위입니다."
         )
         response["candidates"].append({"gu": district["gu"], "rank": district["rank"], "reason": reason})
 
