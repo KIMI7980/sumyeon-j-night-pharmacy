@@ -1,12 +1,13 @@
 [theme]
-base = "dark"
-primaryColor = "#5EEAD4"
-backgroundColor = "#0D1426"
-secondaryBackgroundColor = "#18243A"
-textColor = "#F1F5FF"
-baseFontSize = 18
-headingFontSizes = ["2.5rem", "1.75rem", "1.35rem"]
-metricValueFontSize = "2.25rem"
-borderColor = "#354764"
-dataframeHeaderBackgroundColor = "#253552"
-chartCategoricalColors = ["#5EEAD4", "#C4B5FD", "#FBBF77", "#7DD3FC"]
+base = "light"
+primaryColor = "#00663a"
+linkColor = "#00663a"
+backgroundColor = "#f6fbf8"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#0b0d0c"
+borderColor = "#c2d6ca"
+showWidgetBorder = true
+dataframeBorderColor = "#c2d6ca"
+dataframeHeaderBackgroundColor = "#d4e7dd"
+dataframeHeaderTextColor = "#1d2e26"
+chartCategoricalColors = ["#00663a", "#00894a", "#12a862", "#c2d6ca"]
