@@ -1,12 +1,12 @@
 [theme]
-base = "dark"
-primaryColor = "#5EEAD4"
-backgroundColor = "#0D1426"
-secondaryBackgroundColor = "#18243A"
-textColor = "#F1F5FF"
-baseFontSize = 18
+base = "light"
+primaryColor = "#286640"
+backgroundColor = "#F8FCF9"
+secondaryBackgroundColor = "#EAF3EC"
+textColor = "#17241B"
+baseFontSize = 21
 headingFontSizes = ["2.5rem", "1.75rem", "1.35rem"]
 metricValueFontSize = "2.25rem"
-borderColor = "#354764"
-dataframeHeaderBackgroundColor = "#253552"
-chartCategoricalColors = ["#5EEAD4", "#C4B5FD", "#FBBF77", "#7DD3FC"]
+borderColor = "#C4D7C8"
+dataframeHeaderBackgroundColor = "#EAF3EC"
+chartCategoricalColors = ["#286640", "#55A76B", "#8AC79A", "#BDDCC4"]

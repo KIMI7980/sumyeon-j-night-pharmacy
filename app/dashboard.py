@@ -85,11 +85,12 @@ def show_dashboard():
         st.info("조건에 맞는 약국이 없습니다")
     district_table = district_rows.rename(columns={
         "gu": "자치구", "population": "인구", "pharmacy_count": "심야 약국 수",
-        "per_100k": "10만 명당 약국 수", "rank": "서울 순위",
+        "per_100k": "10만 명당 약국 수", "rank": "서울 25개 구 중 약국 수 적은 순위",
     })
+    st.caption("순위는 선택한 인구 기준에서 인구 10만 명당 심야 약국 수가 적은 순서입니다. 표시값은 소수 둘째 자리로 반올림하며 순위는 반올림 전 값으로 정합니다.")
     st.vega_lite_chart(district_table, {
-        "height": max(250, len(district_table) * 28),
-        "mark": {"type": "bar", "color": "#5EEAD4", "cornerRadiusEnd": 5},
+        "height": max(280, len(district_table) * 38),
+        "mark": {"type": "bar", "color": "#4CA46A", "cornerRadiusEnd": 5},
         "encoding": {
             "x": {"field": "10만 명당 약국 수", "type": "quantitative", "scale": {"domainMin": 0}},
             "y": {"field": "자치구", "type": "nominal", "sort": district_table["자치구"].tolist(), "title": None},
@@ -99,15 +100,21 @@ def show_dashboard():
                 {"field": "10만 명당 약국 수", "type": "quantitative", "format": ".2f"},
             ],
         },
-        "config": {"axis": {"labelFontSize": 16, "titleFontSize": 17}},
+        "config": {"axis": {"labelFontSize": 20, "titleFontSize": 21}},
     }, width="stretch", alt="자치구별 인구 10만 명당 심야 약국 수")
-    st.dataframe(district_table, hide_index=True, row_height=38, alt="자치구별 심야 약국 집계")
+    st.dataframe(district_table, hide_index=True, row_height=48, alt="자치구별 심야 약국 집계")
 
     st.subheader(":material/flag: 서울 전체 우선 검토 후보")
-    for column, candidate, accent in zip(st.columns(3), result["candidates"], ("violet", "orange", "blue")):
+    for column, candidate in zip(st.columns(3), result["candidates"]):
         with column.container(border=True):
-            st.markdown(f"**:{accent}[{candidate['rank']}위 · {candidate['gu']}]**")
+            st.markdown(f"**:green[{candidate['rank']}위 · {candidate['gu']}]**")
             st.write(candidate["reason"])
+
+    st.caption(
+        "**지표 해석 안내** · 인구 10만 명당 약국 수는 주민등록인구 기준입니다. "
+        "명동·충무로처럼 방문객이 많은 상권에서는 유동인구가 반영되지 않아 "
+        "수치가 높아도 실제 수요 대비 약국이 충분하다고 보기 어렵습니다."
+    )
 
     if pharmacies.empty:
         return
@@ -118,7 +125,7 @@ def show_dashboard():
         st.info("지도에 표시할 약국 좌표가 없습니다.")
     else:
         st.map(
-            points, latitude="latitude", longitude="longitude", color="#14B8A6",
+            points, latitude="latitude", longitude="longitude", color="#286640",
             height=620, alt="조회 조건에 맞는 서울 심야 약국 위치",
         )
 
@@ -127,7 +134,7 @@ def show_dashboard():
     pharmacy_table = pharmacies[["gu", "name", "address", "종료 시각"]].rename(
         columns={"gu": "자치구", "name": "약국명", "address": "주소"}
     )
-    st.dataframe(pharmacy_table, hide_index=True, row_height=38, alt="영업 중인 약국 이름, 주소, 종료 시각")
+    st.dataframe(pharmacy_table, hide_index=True, row_height=48, alt="영업 중인 약국 이름, 주소, 종료 시각")
 
 
 show_dashboard()
