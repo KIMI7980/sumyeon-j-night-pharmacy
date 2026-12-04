@@ -25,6 +25,11 @@ streamlit_app.py 공개 배포용 화면 (정리된 CSV 직접 조회)
 data/deploy/    공개 배포용 정리된 약국·인구 데이터
 ```
 
+- [요구사항 정의서](docs/requirements.md)
+- [건수 검증표](reports/count_check.md) 및 `reports/`의 상세 검증표
+- [AI 프롬프트와 확인 기록](docs/prompts.md)
+- [공개 서비스](https://sumyeon-j-night-pharmacy.streamlit.app/)
+
 ## 설치
 
 Git과 Python 3.11이 설치된 상태에서 첫 번째 터미널을 엽니다. Windows에서는 Git Bash를 사용합니다.
