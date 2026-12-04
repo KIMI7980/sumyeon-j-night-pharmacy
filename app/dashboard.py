@@ -81,9 +81,19 @@ def show_dashboard(data_provider=None):
         district_rows = district_rows[district_rows["gu"].isin(districts)]
         pharmacies = pharmacies[pharmacies["gu"].isin(districts)].copy()
 
-    count_col, rate_col, area_col = st.columns(3, gap="medium")
+    selected_population = district_rows["population"].sum()
+    selected_rate = len(pharmacies) / selected_population * 100_000 if selected_population else None
+    selected_rate_text = f"{selected_rate:.2f}곳" if selected_rate is not None else "계산 불가"
+
+    count_col, rate_col, selected_col, area_col = st.columns(4, gap="medium")
     count_col.metric(":material/local_pharmacy: 영업 중인 약국", f"{len(pharmacies):,}곳", border=True)
     rate_col.metric(":material/monitoring: 서울 전체 10만 명당", f"{result['seoul_per_100k']:.2f}곳", border=True)
+    selected_col.metric(
+        ":material/location_city: 선택 자치구 10만 명당",
+        selected_rate_text,
+        help="선택한 구의 약국 수 합계를 선택한 인구 합계로 나누어 계산합니다. 선택하지 않으면 서울 전체를 기준으로 합니다.",
+        border=True,
+    )
     area_col.metric(":material/location_on: 비교 자치구", f"{len(district_rows)}개 구", border=True)
 
     st.subheader(":material/bar_chart: 구별 심야 약국 비교")
