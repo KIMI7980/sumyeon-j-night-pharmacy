@@ -22,7 +22,7 @@ def display_time(minute):
     return f"{prefix}{hour:02d}:{minute:02d}"
 
 
-def show_dashboard():
+def show_dashboard(data_provider=None):
     st.set_page_config(
         page_title="심야 약국을 어느 구에 열까?", page_icon=":material/local_pharmacy:", layout="wide"
     )
@@ -46,23 +46,29 @@ def show_dashboard():
         "day": DAYS.index(day) + 1, "time": f"{hour:02d}:{minutes:02d}",
         "population_base": POPULATION_BASES[base],
     }
-    try:
-        response = requests.get(API_URL, params=params, timeout=5)
-    except requests.RequestException:
-        st.error("API 서버에 연결할 수 없습니다. 서버가 실행 중인지 확인해 주세요.")
-        return
+    if data_provider is None:
+        try:
+            response = requests.get(API_URL, params=params, timeout=5)
+        except requests.RequestException:
+            st.error("API 서버에 연결할 수 없습니다. 서버가 실행 중인지 확인해 주세요.")
+            return
 
-    if response.status_code == 422:
-        detail = response.json().get("detail")
-        if isinstance(detail, list):
-            detail = " / ".join(f"{item['loc'][-1]}: {item['msg']}" for item in detail)
-        st.warning(detail or "조회 조건을 확인해 주세요.")
-        return
-    if not response.ok:
-        st.error(f"API 서버가 조회에 실패했습니다. (HTTP {response.status_code})")
-        return
-
-    result = response.json()
+        if response.status_code == 422:
+            detail = response.json().get("detail")
+            if isinstance(detail, list):
+                detail = " / ".join(f"{item['loc'][-1]}: {item['msg']}" for item in detail)
+            st.warning(detail or "조회 조건을 확인해 주세요.")
+            return
+        if not response.ok:
+            st.error(f"API 서버가 조회에 실패했습니다. (HTTP {response.status_code})")
+            return
+        result = response.json()
+    else:
+        try:
+            result = data_provider(**params)
+        except (OSError, ValueError, KeyError):
+            st.error("배포용 데이터를 읽을 수 없습니다. 관리자에게 문의해 주세요.")
+            return
     if result["is_sample"]:
         st.warning("샘플 데이터로 조회 중입니다. 기준 데이터의 집계와 다를 수 있습니다.")
     if not result["count"]:
@@ -137,4 +143,5 @@ def show_dashboard():
     st.dataframe(pharmacy_table, hide_index=True, row_height=48, alt="영업 중인 약국 이름, 주소, 종료 시각")
 
 
-show_dashboard()
+if __name__ == "__main__":
+    show_dashboard()

@@ -21,6 +21,8 @@ data/sample/    기준 CSV가 없을 때 쓰는 샘플
 reports/        건수 검증표
 docs/           요구사항 정의서, AI 작업 기록
 app/            API 서버(server.py), Streamlit 화면(dashboard.py)
+streamlit_app.py 공개 배포용 화면 (정리된 CSV 직접 조회)
+data/deploy/    공개 배포용 정리된 약국·인구 데이터
 ```
 
 ## 설치
@@ -60,6 +62,16 @@ python -m streamlit run app/dashboard.py
 브라우저에서 [Streamlit 화면](http://localhost:8501)을 엽니다.
 기준 CSV가 있는 상태에서 기본 조건(월요일 22시, 전체 자치구, 전체 인구)으로 조회하면 약국 208곳과 서울 인구 10만 명당 2.24곳이 표시됩니다.
 종료할 때는 화면용 터미널에서 `Ctrl + C`를 누른 뒤 서버용 터미널에서도 `Ctrl + C`를 누릅니다.
+
+## 공개 배포 화면
+
+공개 배포 화면은 별도 API 서버 없이 정리된 CSV를 읽습니다. 같은 화면을 로컬에서 확인하려면 프로젝트 폴더에서 실행합니다.
+
+```bash
+python -m streamlit run streamlit_app.py
+```
+
+Streamlit Community Cloud에서 저장소 `KIMI7980/sumyeon-j-night-pharmacy`, 브랜치 `main`, 파일 `streamlit_app.py`를 선택합니다. Python 버전은 3.11로 설정합니다. 배포 데이터는 약국 2026-11-19, 인구 2026년 10월 기준입니다.
 
 ## 인증키 없이 샘플 실행
 
